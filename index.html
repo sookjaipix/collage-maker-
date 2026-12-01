@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Collage Maker – สร้างภาพคอลลาจออนไลน์</title>
+  <meta name="description" content="เว็บแอปสร้างภาพคอลลาจ (Collage) รวมภาพ เลื่อนจัดมุมอิสระ ดาวน์โหลดภาพคมชัดเต็มความละเอียด ไม่ลดคุณภาพไฟล์" />
+  <meta name="theme-color" content="#f5f4f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Collage Maker" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f4f2;
+      --surface: #ffffff;
+      --surface2: #f0efed;
+      --surface3: #e8e7e4;
+      --accent: #1a1a1a;
+      --accent-soft: #3d3d3d;
+      --accent-line: rgba(26,26,26,0.08);
+      --text: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --muted: #9e9e9e;
+      --border: #e2e1de;
+      --radius: 10px;
+      --gap: 12px;
+      --highlight: #1a1a1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    header .logo {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    header .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--text);
+      opacity: 0.15;
+    }
+    header .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    header .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--text);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+    .header-toggle-btn {
+      margin-left: auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 16px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s ease, color .15s ease, background .15s ease, box-shadow .15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .header-toggle-btn:hover {
+      border-color: #9e9b95;
+      color: var(--text);
+      background: var(--surface2);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,.06);
+    }
+    .header-toggle-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: calc(100vh - 50px);
+    }
+
+    /* ─── Top Control Panel ─── */
+    .top-panel {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      flex-shrink: 0;
+    }
+    .top-panel.collapsed {
+      display: none;
+    }
+    .top-panel-grid {
+      display: grid;
+      grid-template-columns: 268px 248px minmax(330px, 1.4fr) minmax(240px, 1fr);
+      gap: 12px;
+      align-items: stretch;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+    .panel-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+    .size-sliders-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .size-sliders-row .row {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      position: relative;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 11px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: .18s ease;
+      background: var(--surface);
+      user-select: none;
+      -webkit-user-select: none;
+      display: block;
+      margin: 0;
+    }
+    .upload-zone:hover, .upload-zone.drag {
+      border-color: var(--accent);
+      background: rgba(26,26,26,0.04);
+    }
+    .upload-zone svg { opacity: .28; margin-bottom: 4px; color: var(--text); }
+    .upload-zone p { font-size: 11px; color: var(--text-secondary); line-height: 1.45; }
+    .upload-zone strong { color: var(--text); font-weight: 500; }
+    /* Hidden file inputs: keep in DOM and accessible for click/change */
+    .sr-only-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    /* Thumbnails */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+      max-height: 98px;
+      overflow-y: auto;
+    }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: grab;
+      border: 1.5px solid transparent;
+      transition: .15s;
+    }
+    .thumb-wrap:hover { border-color: var(--accent); }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-wrap .del-btn {
+      position: absolute;
+      top: 3px; right: 3px;
+      width: 18px; height: 18px;
+      background: rgba(255,255,255,.92);
+      border: none;
+      border-radius: 50%;
+      color: var(--text);
+      font-size: 10px;
+      cursor: pointer;
+      display: none;
+      align-items: center; justify-content: center;
+      line-height: 1;
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+    .thumb-wrap:hover .del-btn { display: flex; }
+
+    /* Layout Picker */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .layout-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 4px 6px;
+      cursor: pointer;
+      transition: transform .16s cubic-bezier(.22,1,.36,1), border-color .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 500;
+      text-align: center;
+      letter-spacing: .01em;
+      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .layout-btn:hover {
+      border-color: #9e9b95;
+      color: var(--text);
+      background: var(--surface2);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,.06);
+    }
+    .layout-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+    .layout-btn.active {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #27272a 0%, #141416 100%);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 8px rgba(0,0,0,.18);
+    }
+    .layout-btn.active svg rect { fill: rgba(255,255,255,0.75); }
+    .layout-btn svg { display: block; }
+
+    /* Sliders & Controls */
+    label { display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; letter-spacing: .01em; }
+    .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,.22);
+      transition: transform .15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .val-badge {
+      min-width: 38px;
+      text-align: right;
+      font-size: 11px;
+      color: var(--text);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Editable Dimension Number Inputs */
+    .size-sliders-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .size-sliders-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .dim-control {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .dim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dim-head label {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .dim-field {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      width: 78px;
+    }
+    .dim-field:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2.5px rgba(26,26,26,0.1);
+    }
+    .dim-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      -moz-appearance: textfield;
+    }
+    .dim-input::-webkit-outer-spin-button,
+    .dim-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .dim-unit {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-left: 3px;
+      user-select: none;
+    }
+    .swap-dim-btn {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .15s ease, color .15s ease, background .15s ease, box-shadow .15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+      margin-bottom: 1px;
+    }
+    .swap-dim-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--surface2);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.07);
+    }
+    .swap-dim-btn:active {
+      transform: scale(0.92) rotate(180deg);
+    }
+
+    input[type=color] {
+      width: 32px; height: 26px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      background: none;
+      padding: 2px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 400;
+      outline: none;
+      cursor: pointer;
+      margin-bottom: 10px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+    select:focus { border-color: var(--accent); }
+
+    /* Text input */
+    input[type=text] {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    /* Buttons */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      letter-spacing: .01em;
+      cursor: pointer;
+      transition: transform .16s cubic-bezier(.22,1,.36,1), background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease, opacity .18s ease;
+      width: 100%;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:focus-visible,
+    .ratio-btn:focus-visible,
+    .layout-btn:focus-visible,
+    .header-toggle-btn:focus-visible,
+    .tool-btn:focus-visible,
+    .swap-dim-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2.5px rgba(26,26,26,0.18);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #2b2b2f 0%, #141416 100%);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 1px 3px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.07);
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.14) 50%, transparent 75%);
+      transform: translateX(-110%);
+      transition: transform .55s cubic-bezier(.22,1,.36,1);
+      pointer-events: none;
+    }
+    .btn-primary:not(:disabled):hover::after {
+      transform: translateX(110%);
+    }
+    .btn-primary:not(:disabled):hover {
+      background: linear-gradient(180deg, #35353a 0%, #1c1c1f 100%);
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 12px rgba(0,0,0,.18);
+    }
+    .btn-primary:not(:disabled):active {
+      transform: translateY(0.5px) scale(0.985);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.12);
+    }
+    .btn-primary:disabled {
+      opacity: .32;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-download {
+      background: linear-gradient(180deg, #38383d 0%, #242428 100%);
+    }
+    .btn-download:not(:disabled):hover {
+      background: linear-gradient(180deg, #434349 0%, #2b2b30 100%);
+    }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .btn-ghost:not(:disabled):hover {
+      border-color: #9e9b95;
+      color: var(--text);
+      background: var(--surface2);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,.06);
+    }
+    .btn-ghost:not(:disabled):active {
+      transform: translateY(0.5px) scale(0.985);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+    }
+    .btn-ghost:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-danger-ghost:not(:disabled):hover {
+      border-color: #d19090;
+      color: #a63434;
+      background: #fdf5f5;
+    }
+
+    .btn-row { display: flex; gap: 6px; }
+    .btn-row .btn { flex: 1; }
+
+    /* Quality row */
+    .quality-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .quality-row label { margin: 0; white-space: nowrap; }
+
+    /* ─── Canvas Area ─── */
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px;
+      overflow: auto;
+      background: var(--bg);
+      background-image:
+        linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      gap: 12px;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .canvas-toolbar .btn { width: auto; padding: 8px 14px; font-size: 12px; }
+
+    #mainCanvas {
+      border-radius: var(--radius);
+      box-shadow: 0 2px 24px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+      display: block;
+      max-width: 100%;
+      cursor: default;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex: 1;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      opacity: .7;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .empty-state svg { opacity: .2; }
+    .empty-state strong { font-weight: 500; color: var(--text-secondary); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 18px; border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,.12);
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+      z-index: 999;
+      letter-spacing: .01em;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Aspect ratio buttons */
+    .ratio-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ratio-btn {
+      flex: 1;
+      min-width: 44px;
+      padding: 5px 4px;
+      font-size: 10px;
+      font-weight: 500;
+      font-family: inherit;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+      letter-spacing: .01em;
+      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .ratio-btn.active {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #27272a 0%, #141416 100%);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 7px rgba(0,0,0,.18);
+    }
+    .ratio-btn:hover:not(.active) {
+      border-color: #9e9b95;
+      color: var(--text);
+      background: var(--surface2);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 7px rgba(0,0,0,.06);
+    }
+    .ratio-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .social-ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .social-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      padding: 5px 6px;
+      text-align: left;
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .social-btn .sr-title {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .social-btn .sr-title span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .platform-ico {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .social-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .social-btn .sr-dim {
+      font-size: 9px;
+      font-weight: 400;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      padding-left: 18px;
+    }
+    .social-btn.active .sr-title { color: #fff; }
+    .social-btn.active .sr-dim { color: rgba(255,255,255,0.75); }
+
+    /* Social Ratio Recommendation Guide */
+    .ratio-guide {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      margin-bottom: 12px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .ratio-guide-active {
+      color: var(--text);
+      font-weight: 500;
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ratio-guide-active .rg-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .ratio-guide-active .platform-ico {
+      margin-right: 3px;
+      vertical-align: -2px;
+    }
+    .ratio-guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rg-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .rg-platform {
+      display: inline-flex;
+      align-items: center;
+      padding-top: 1px;
+      flex-shrink: 0;
+    }
+    .rg-detail {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Divider */
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+    /* ─── Pan & Slot Edit Mode ─── */
+    .pan-hint {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      box-shadow: 0 1px 8px rgba(0,0,0,.07);
+      flex-shrink: 0;
+      user-select: none;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pan-hint.visible { display: flex; }
+    .pan-hint svg { opacity: .5; }
+    .pan-hint .slot-badge {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+    .pan-hint .tool-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform .14s cubic-bezier(.22,1,.36,1), border-color .14s ease, background .14s ease, box-shadow .14s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .pan-hint .tool-btn:hover {
+      border-color: #9e9b95;
+      background: var(--surface2);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.07);
+    }
+    .pan-hint .tool-btn:active {
+      transform: translateY(0) scale(0.95);
+    }
+    .pan-hint .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .pan-hint .tool-separator { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+
+    /* Canvas overlay glow when hovering a slot */
+    #overlayCanvas { transition: cursor .1s; }
+    #overlayCanvas.pan-active { cursor: grabbing !important; }
+
+    /* Overlay canvas (for hover highlight and interactive editing) */
+    .canvas-wrap { position: relative; display: inline-block; flex-shrink: 0; }
+    #overlayCanvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: auto;
+      cursor: default;
+      border-radius: var(--radius);
+      touch-action: none;
+    }
+
+    @media (max-width: 1180px) {
+      .top-panel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      header { padding: 0 14px; }
+      header .subtitle { display: none; }
+      .top-panel { padding: 10px 12px; }
+      .top-panel-grid { grid-template-columns: 1fr; }
+      .social-ratio-grid { grid-template-columns: repeat(2, 1fr); }
+      .size-sliders-row { grid-template-columns: 1fr; gap: 6px; }
+      .canvas-area { min-height: 65vh; padding: 16px 12px; }
+      .upload-zone { padding: 18px 12px; -webkit-tap-highlight-color: transparent; }
+      .btn { min-height: 40px; font-size: 13px; }
+      .pan-hint { width: 100%; max-width: 100%; border-radius: 12px; gap: 6px; padding: 8px 10px; }
+      .pan-hint .tool-btn { padding: 5px 9px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">Collage</span>
+  <span class="dot"></span>
+  <span class="subtitle">สร้างภาพ Collage ออนไลน์</span>
+  <span class="brand-tag">SookJai PIX</span>
+  <button type="button" class="header-toggle-btn" id="btnTogglePanel" aria-expanded="true">
+    ▲ ซ่อนแถบตั้งค่า
+  </button>
+</header>
+
+<div class="app">
+  <!-- ═══ Top Controls Bar ═══ -->
+  <section class="top-panel" id="topPanel">
+    <div class="top-panel-grid">
+
+      <!-- Card 1: Upload & Actions -->
+      <div class="panel-card">
+        <div class="section-title">เพิ่มภาพ &amp; สร้าง</div>
+
+        <!-- Native Label for Gallery: directly triggers file dialog on iOS / Android / Desktop without JS click -->
+        <label class="upload-zone" id="uploadZone" for="fileInput">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p>แตะเพื่อเลือกภาพจาก<strong>แกลเลอรี</strong> หรือลากวาง</p>
+          <p style="margin-top:2px; font-size:10px; color:var(--muted);">JPG, PNG, WEBP, HEIC</p>
+        </label>
+
+        <!-- Hidden File Inputs -->
+        <input type="file" id="fileInput" class="sr-only-input" accept="image/*" multiple />
+        <input type="file" id="cameraInput" class="sr-only-input" accept="image/*" capture="environment" />
+
+        <!-- Mobile Quick Select Buttons -->
+        <div class="mobile-pick-row" style="display:flex; gap:6px; margin-top:6px;">
+          <label for="fileInput" class="btn btn-ghost" style="flex:1; padding:6px 4px; font-size:11px; text-align:center; cursor:pointer; margin:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            แกลเลอรี
+          </label>
+          <label for="cameraInput" class="btn btn-ghost" style="flex:1; padding:6px 4px; font-size:11px; text-align:center; cursor:pointer; margin:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            ถ่ายภาพ
+          </label>
+        </div>
+
+        <div class="thumb-grid" id="thumbGrid"></div>
+
+        <!-- Action Buttons -->
+        <div style="margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+          <button class="btn btn-primary" id="btnRender" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            สร้าง Collage
+          </button>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-download" id="btnDownloadJpeg" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              โหลด JPEG
+            </button>
+            <button class="btn btn-ghost" id="btnDownloadPng" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              โหลด PNG
+            </button>
+          </div>
+          <button class="btn btn-ghost btn-danger-ghost" id="btnClear">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            ล้างทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Layout & Object Fit -->
+      <div class="panel-card">
+        <div class="section-title">Layout</div>
+        <div class="layout-grid" id="layoutGrid"></div>
+
+        <div class="panel-divider"></div>
+
+        <div class="section-title">การวางภาพ</div>
+        <select id="fitMode" style="margin-bottom:0;">
+          <option value="cover">Cover – เต็มพื้นที่ (ตัดส่วนเกิน)</option>
+          <option value="contain">Contain – เห็นภาพทั้งหมด</option>
+          <option value="fill">Fill – ยืดเต็มช่อง</option>
+        </select>
+      </div>
+
+      <!-- Card 3: Canvas Size & Social Presets -->
+      <div class="panel-card">
+        <div class="section-title">ขนาด Canvas &amp; สัดส่วนโพสต์</div>
+        <label>Preset อัตราส่วนทั่วไป</label>
+        <div class="ratio-row" id="ratioRow" style="margin-bottom:8px;"></div>
+
+        <label class="social-label" id="socialLabel">สำหรับโพสต์</label>
+        <div class="social-ratio-grid" id="socialRatioRow"></div>
+        <div class="ratio-guide" id="ratioGuide"></div>
+
+        <div class="size-sliders-wrap">
+          <div class="size-sliders-row">
+            <div class="dim-control">
+              <div class="dim-head">
+                <label for="numWidth">กว้าง</label>
+                <div class="dim-field">
+                  <input type="number" class="dim-input" id="numWidth" inputmode="numeric" min="100" max="6000" step="1" value="1920" aria-label="ความกว้างพิกเซล" />
+                  <span class="dim-unit">px</span>
+                </div>
+              </div>
+              <input type="range" id="slWidth" min="100" max="6000" step="1" value="1920" />
+            </div>
+            <div class="dim-control">
+              <div class="dim-head">
+                <label for="numHeight">สูง</label>
+                <div class="dim-field">
+                  <input type="number" class="dim-input" id="numHeight" inputmode="numeric" min="100" max="6000" step="1" value="1080" aria-label="ความสูงพิกเซล" />
+                  <span class="dim-unit">px</span>
+                </div>
+              </div>
+              <input type="range" id="slHeight" min="100" max="6000" step="1" value="1080" />
+            </div>
+          </div>
+          <button type="button" class="swap-dim-btn" id="btnSwapSize" title="สลับกว้าง × สูง (แนวตั้ง / แนวนอน)" aria-label="สลับกว้างและสูง">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 4: Style & Download Settings -->
+      <div class="panel-card">
+        <div class="section-title">สไตล์</div>
+
+        <label>ขอบระหว่างภาพ (Gap)</label>
+        <div class="row">
+          <input type="range" id="slGap" min="0" max="80" step="1" value="8" />
+          <span class="val-badge" id="valGap">8 px</span>
+        </div>
+
+        <label>ขอบนอก (Padding)</label>
+        <div class="row">
+          <input type="range" id="slPad" min="0" max="120" step="2" value="0" />
+          <span class="val-badge" id="valPad">0 px</span>
+        </div>
+
+        <label>ความโค้งมุมภาพ (Radius)</label>
+        <div class="row">
+          <input type="range" id="slRadius" min="0" max="80" step="1" value="0" />
+          <span class="val-badge" id="valRadius">0 px</span>
+        </div>
+
+        <label>สีพื้นหลัง</label>
+        <div class="row" style="margin-bottom:0;">
+          <input type="color" id="bgColor" value="#000000" />
+          <span style="font-size:11px;color:var(--muted)">ใช้กับขอบและพื้นหลัง</span>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="section-title">ตั้งค่าไฟล์ดาวน์โหลด</div>
+        <label>คุณภาพ JPEG (1–100)</label>
+        <div class="row">
+          <input type="range" id="slQuality" min="1" max="100" step="1" value="100" />
+          <span class="val-badge" id="valQuality">100%</span>
+        </div>
+        <label style="margin-bottom:5px;">ชื่อไฟล์</label>
+        <input type="text" id="fileName" value="my-collage"
+          style="width:100%;background:var(--surface);border:1.5px solid var(--border);color:var(--text);border-radius:7px;padding:6px 10px;font-size:12px;font-family:inherit;outline:none;" />
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Canvas Area ═══ -->
+  <main class="canvas-area" id="canvasArea">
+    <div class="pan-hint" id="panHint">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+      เลื่อนภาพ/จัดมุม
+      <span class="slot-badge" id="panSlotBadge">—</span>
+      <div class="tool-separator"></div>
+      <button class="tool-btn" id="btnMoveUp" title="เลื่อนภาพขึ้นบน (↑)">▲ ขึ้น</button>
+      <button class="tool-btn" id="btnMoveDown" title="เลื่อนภาพลงล่าง (↓)">▼ ลง</button>
+      <button class="tool-btn" id="btnMoveLeft" title="เลื่อนภาพไปซ้าย (←)">◀ ซ้าย</button>
+      <button class="tool-btn" id="btnMoveRight" title="เลื่อนภาพไปขวา (→)">▶ ขวา</button>
+      <div class="tool-separator"></div>
+      <button class="tool-btn" id="btnZoomIn" title="ซูมเข้า">🔍+</button>
+      <button class="tool-btn" id="btnZoomOut" title="ซูมออก">🔍−</button>
+      <button class="tool-btn" id="btnRotateLeft" title="หมุนซ้าย 90°">↺</button>
+      <button class="tool-btn" id="btnRotateRight" title="หมุนขวา 90°">↻</button>
+      <button class="tool-btn" id="btnFlipH" title="กลับภาพแนวนอน">⇄</button>
+      <button class="tool-btn" id="btnResetSlot" title="รีเซ็ตช่องนี้">↩ คืนค่าช่อง</button>
+      <div class="tool-separator"></div>
+      <button class="tool-btn" id="btnResetAll" title="รีเซ็ตทุกช่อง">รีเซ็ตทั้งหมด</button>
+    </div>
+    <div class="empty-state" id="emptyState">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+      </svg>
+      <div>เพิ่มภาพ แล้วกด<br/><strong>สร้าง Collage</strong> เพื่อดูผลลัพธ์</div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap" style="display:none">
+      <canvas id="mainCanvas"></canvas>
+      <canvas id="overlayCanvas"></canvas>
+    </div>
+  </main>
+</div>
+
+<div id="toast">✅ ดาวน์โหลดสำเร็จ!</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+const state = {
+  images: [],       // { dataUrl, img }
+  layout: 0,
+  gap: 8,
+  pad: 0,
+  radius: 0,
+  bgColor: '#000000',
+  fit: 'cover',
+  quality: 1.0,
+  cw: 1920,
+  ch: 1080,
+  transforms: [],   // [{x, y, scale, rotation, flipH}] per slot
+  currentSlots: [], // last computed slot pixel rects [{sx,sy,sw,sh}]
+  selectedSlot: 0,  // currently selected slot index for button controls
+  rendered: false,
+};
+
+/* scale factor: canvas CSS px / canvas actual px */
+let displayScale = 1;
+
+/* ═══════════════════════════════════════════════
+   PAN DRAG STATE
+══════════════════════════════════════════════════ */
+const drag = {
+  active: false,
+  slotIdx: -1,
+  startX: 0,
+  startY: 0,
+  startOX: 0,
+  startOY: 0,
+  hasMoved: false,
+};
+let hoverSlotIdx = -1;
+
+/* ═══════════════════════════════════════════════
+   LAYOUTS  (each returns array of {x,y,w,h} normalized 0-1)
+══════════════════════════════════════════════════ */
+const LAYOUTS = [
+  {
+    name: '1×1', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="36" height="24" rx="2" fill="#d4d2ce"/></svg>`,
+    slots: (n) => n >= 1 ? [{x:0,y:0,w:1,h:1}] : [],
+  },
+  {
+    name: '2 แนวนอน', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="17" height="24" rx="2" fill="#d4d2ce"/><rect x="20" y="1" width="17" height="24" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: (n) => n >= 1 ? [{x:0,y:0,w:.5,h:1},{x:.5,y:0,w:.5,h:1}] : [],
+  },
+  {
+    name: '2 แนวตั้ง', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="36" height="11" rx="2" fill="#d4d2ce"/><rect x="1" y="14" width="36" height="11" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: (n) => [{x:0,y:0,w:1,h:.5},{x:0,y:.5,w:1,h:.5}],
+  },
+  {
+    name: '3 คอลัมน์', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="10" height="24" rx="2" fill="#d4d2ce"/><rect x="13" y="1" width="11" height="24" rx="2" fill="#c5c2bd"/><rect x="26" y="1" width="11" height="24" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:1/3,h:1},{x:1/3,y:0,w:1/3,h:1},{x:2/3,y:0,w:1/3,h:1}],
+  },
+  {
+    name: '3 แถว', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="36" height="6" rx="2" fill="#d4d2ce"/><rect x="1" y="9" width="36" height="7" rx="2" fill="#c5c2bd"/><rect x="1" y="18" width="36" height="7" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:1,h:1/3},{x:0,y:1/3,w:1,h:1/3},{x:0,y:2/3,w:1,h:1/3}],
+  },
+  {
+    name: '2+1', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="17" height="11" rx="2" fill="#d4d2ce"/><rect x="20" y="1" width="17" height="11" rx="2" fill="#c5c2bd"/><rect x="1" y="14" width="36" height="11" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:.5,h:.5},{x:.5,y:0,w:.5,h:.5},{x:0,y:.5,w:1,h:.5}],
+  },
+  {
+    name: '1+2', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="36" height="11" rx="2" fill="#d4d2ce"/><rect x="1" y="14" width="17" height="11" rx="2" fill="#c5c2bd"/><rect x="20" y="14" width="17" height="11" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:1,h:.5},{x:0,y:.5,w:.5,h:.5},{x:.5,y:.5,w:.5,h:.5}],
+  },
+  {
+    name: 'ใหญ่+2ขวา', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="22" height="24" rx="2" fill="#d4d2ce"/><rect x="25" y="1" width="12" height="11" rx="2" fill="#c5c2bd"/><rect x="25" y="14" width="12" height="11" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:.6,h:1},{x:.6,y:0,w:.4,h:.5},{x:.6,y:.5,w:.4,h:.5}],
+  },
+  {
+    name: '2ซ้าย+ใหญ่', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="12" height="11" rx="2" fill="#d4d2ce"/><rect x="1" y="14" width="12" height="11" rx="2" fill="#c5c2bd"/><rect x="15" y="1" width="22" height="24" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:.4,h:.5},{x:0,y:.5,w:.4,h:.5},{x:.4,y:0,w:.6,h:1}],
+  },
+  {
+    name: '4 ตาราง', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="17" height="11" rx="2" fill="#d4d2ce"/><rect x="20" y="1" width="17" height="11" rx="2" fill="#c5c2bd"/><rect x="1" y="14" width="17" height="11" rx="2" fill="#c5c2bd"/><rect x="20" y="14" width="17" height="11" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:.5,h:.5},{x:.5,y:0,w:.5,h:.5},{x:0,y:.5,w:.5,h:.5},{x:.5,y:.5,w:.5,h:.5}],
+  },
+  {
+    name: 'ใหญ่+3', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="22" height="24" rx="2" fill="#d4d2ce"/><rect x="25" y="1" width="12" height="6" rx="2" fill="#c8c5c0"/><rect x="25" y="9" width="12" height="7" rx="2" fill="#bdbab5"/><rect x="25" y="18" width="12" height="7" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: () => [{x:0,y:0,w:.6,h:1},{x:.6,y:0,w:.4,h:1/3},{x:.6,y:1/3,w:.4,h:1/3},{x:.6,y:2/3,w:.4,h:1/3}],
+  },
+  {
+    name: 'Auto', icon: `<svg width="38" height="26" viewBox="0 0 38 26"><rect x="1" y="1" width="10" height="10" rx="2" fill="#d4d2ce"/><rect x="13" y="1" width="24" height="10" rx="2" fill="#c5c2bd"/><rect x="1" y="13" width="17" height="12" rx="2" fill="#c5c2bd"/><rect x="20" y="13" width="17" height="12" rx="2" fill="#b8b5b0"/></svg>`,
+    slots: (n) => autoLayout(n),
+  },
+];
+
+function autoLayout(n) {
+  if (n <= 0) return [];
+  if (n === 1) return [{x:0,y:0,w:1,h:1}];
+  if (n === 2) return [{x:0,y:0,w:.5,h:1},{x:.5,y:0,w:.5,h:1}];
+  if (n === 3) return [{x:0,y:0,w:.5,h:1},{x:.5,y:0,w:.5,h:.5},{x:.5,y:.5,w:.5,h:.5}];
+  if (n === 4) return [{x:0,y:0,w:.5,h:.5},{x:.5,y:0,w:.5,h:.5},{x:0,y:.5,w:.5,h:.5},{x:.5,y:.5,w:.5,h:.5}];
+  // 5+: grid
+  const cols = Math.ceil(Math.sqrt(n));
+  const rows = Math.ceil(n / cols);
+  const slots = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / cols), c = i % cols;
+    const rowSlots = (r === rows - 1) ? n - r * cols : cols;
+    const w = 1 / rowSlots;
+    const h = 1 / rows;
+    slots.push({ x: c / rowSlots, y: r / rows, w, h });
+  }
+  return slots;
+}
+
+/* ═══════════════════════════════════════════════
+   ASPECT RATIO PRESETS
+══════════════════════════════════════════════════ */
+const RATIOS = [
+  { label:'16:9', w:1920, h:1080, tip:'แนวนอน 16:9 — แนะนำ 2–3 ภาพ (2 แนวนอน, 3 คอลัมน์, ใหญ่+2ขวา)' },
+  { label:'4:3',  w:1600, h:1200, tip:'แนวนอน 4:3 — แนะนำ 2–4 ภาพ (2 แนวนอน, 4 ตาราง, 2+1)' },
+  { label:'1:1',  w:1500, h:1500, tip:'สี่เหลี่ยม 1:1 — แนะนำ 2–4 ภาพ (4 ตาราง, 2+1, ใหญ่+2ขวา)' },
+  { label:'9:16', w:1080, h:1920, tip:'แนวตั้ง 9:16 — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 3 แถว)' },
+  { label:'3:2',  w:1800, h:1200, tip:'แนวนอน 3:2 — แนะนำ 2–3 ภาพ (2 แนวนอน, 3 คอลัมน์)' },
+  { label:'A4',   w:2480, h:3508, tip:'แนวตั้ง A4 — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 4 ตาราง, ใหญ่+3)' },
+];
+
+let svgUid = 0;
+function getPlatformLogo(platform, label) {
+  const alt = label || (platform === 'ig' ? 'Instagram' : platform === 'tiktok' ? 'TikTok' : 'Facebook');
+  if (platform === 'ig') {
+    const gid = `igGrad_${++svgUid}`;
+    return `<svg class="platform-ico" viewBox="0 0 24 24" aria-label="${alt}" role="img">
+      <defs>
+        <linearGradient id="${gid}" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f09433"/>
+          <stop offset="25%" stop-color="#e6683c"/>
+          <stop offset="50%" stop-color="#dc2743"/>
+          <stop offset="75%" stop-color="#cc2366"/>
+          <stop offset="100%" stop-color="#bc1888"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#${gid})"/>
+      <rect x="5.5" y="5.5" width="13" height="13" rx="3.8" fill="none" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/>
+    </svg>`;
+  }
+  if (platform === 'tiktok') {
+    return `<svg class="platform-ico" viewBox="0 0 24 24" aria-label="${alt}" role="img">
+      <rect x="1" y="1" width="22" height="22" rx="6" fill="#0f0f0f" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+      <g transform="translate(-0.7,-0.5)">
+        <path d="M15 4C15.2 6.2 16.8 7.8 19 8L19 10.5C17.5 10.5 16.1 10 15 9.1L15 14.5A5 5 0 1 1 10.5 9.52L10.5 12.05A2.5 2.5 0 1 0 12.5 14.5L12.5 4Z" fill="#25F4EE"/>
+      </g>
+      <g transform="translate(0.7,0.5)">
+        <path d="M15 4C15.2 6.2 16.8 7.8 19 8L19 10.5C17.5 10.5 16.1 10 15 9.1L15 14.5A5 5 0 1 1 10.5 9.52L10.5 12.05A2.5 2.5 0 1 0 12.5 14.5L12.5 4Z" fill="#FE2C55"/>
+      </g>
+      <path d="M15 4C15.2 6.2 16.8 7.8 19 8L19 10.5C17.5 10.5 16.1 10 15 9.1L15 14.5A5 5 0 1 1 10.5 9.52L10.5 12.05A2.5 2.5 0 1 0 12.5 14.5L12.5 4Z" fill="#fff"/>
+    </svg>`;
+  }
+  return `<svg class="platform-ico" viewBox="0 0 24 24" aria-label="${alt}" role="img">
+    <circle cx="12" cy="12" r="11" fill="#1877F2"/>
+    <path d="M15.4 15.2L16 12H12.8V9.6C12.8 8.6 13.3 7.8 14.7 7.8H16.2V4.8C16.2 4.8 14.9 4.5 13.7 4.5C11.2 4.5 9.5 6.1 9.5 8.9V12H6.8V15.2H9.5V22.71A11 11 0 0 0 12.8 22.97V15.2H15.4Z" fill="#fff"/>
+  </svg>`;
+}
+
+const SOCIAL_RATIOS = [
+  { platform:'ig',     title:'โพสต์ 1:1',     w:1080, h:1080, rec:'2–4 ภาพ', tip:'สี่เหลี่ยม 1:1 — แนะนำ 2–4 ภาพ (4 ตาราง, 2+1, ใหญ่+2ขวา)' },
+  { platform:'ig',     title:'แนวตั้ง 4:5',   w:1080, h:1350, rec:'2–3 ภาพ', tip:'แนวตั้ง 4:5 — แนะนำ 2–3 ภาพ (2 แนวตั้ง, 3 แถว, 2+1)' },
+  { platform:'ig',     title:'Story / Reels', w:1080, h:1920, rec:'2–4 ภาพ', tip:'แนวตั้ง 9:16 — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 3 แถว)' },
+  { platform:'tiktok', title:'9:16',          w:1080, h:1920, rec:'2–4 ภาพ', tip:'แนวตั้ง 9:16 — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 3 แถว)' },
+  { platform:'tiktok', title:'ภาพ 3:4',       w:1080, h:1440, rec:'2–3 ภาพ', tip:'แนวตั้ง 3:4 — แนะนำ 2–3 ภาพ (2 แนวตั้ง, 2+1)' },
+  { platform:'tiktok', title:'1:1',           w:1080, h:1080, rec:'2–3 ภาพ', tip:'สี่เหลี่ยม 1:1 — แนะนำ 2–3 ภาพ (2 แนวนอน, 2+1)' },
+  { platform:'fb',     title:'โพสต์ 1:1',     w:1200, h:1200, rec:'2–4 ภาพ', tip:'สี่เหลี่ยม 1:1 — แนะนำ 2–4 ภาพ (4 ตาราง, ใหญ่+2ขวา)' },
+  { platform:'fb',     title:'แนวตั้ง 4:5',   w:1080, h:1350, rec:'2–4 ภาพ', tip:'แนวตั้ง 4:5 — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 3 แถว, 4 ตาราง)' },
+  { platform:'fb',     title:'แนวนอน 1.91:1', w:1200, h:630,  rec:'2–3 ภาพ', tip:'แนวนอน 1.91:1 — แนะนำ 2–3 ภาพ (2 แนวนอน, 3 คอลัมน์)' },
+  { platform:'fb',     title:'Story / Reels', w:1080, h:1920, rec:'2–4 ภาพ', tip:'แนวตั้ง 9:16 — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 3 แถว)' },
+  { platform:'fb',     title:'ปกเพจ Cover',   w:1640, h:624,  rec:'2–3 ภาพ', tip:'แนวนอน Cover — แนะนำ 2–3 ภาพ (2 แนวนอน, 3 คอลัมน์)' },
+  { platform:'ig',     title:'แนวนอน 1.91:1', w:1080, h:566,  rec:'2–3 ภาพ', tip:'แนวนอน 1.91:1 — แนะนำ 2–3 ภาพ (2 แนวนอน, 3 คอลัมน์)' },
+];
+
+/* ═══════════════════════════════════════════════
+   DOM REFS
+══════════════════════════════════════════════════ */
+const uploadZone    = document.getElementById('uploadZone');
+const fileInput     = document.getElementById('fileInput');
+const cameraInput   = document.getElementById('cameraInput');
+const thumbGrid     = document.getElementById('thumbGrid');
+const layoutGrid    = document.getElementById('layoutGrid');
+const ratioRow      = document.getElementById('ratioRow');
+const socialLabel   = document.getElementById('socialLabel');
+const socialRatioRow= document.getElementById('socialRatioRow');
+const ratioGuide    = document.getElementById('ratioGuide');
+const topPanel      = document.getElementById('topPanel');
+const btnTogglePanel= document.getElementById('btnTogglePanel');
+const canvasArea    = document.getElementById('canvasArea');
+const slGap         = document.getElementById('slGap');
+const valGap        = document.getElementById('valGap');
+const slPad         = document.getElementById('slPad');
+const valPad        = document.getElementById('valPad');
+const slRadius      = document.getElementById('slRadius');
+const valRadius     = document.getElementById('valRadius');
+const bgColor       = document.getElementById('bgColor');
+const fitMode       = document.getElementById('fitMode');
+const slQuality     = document.getElementById('slQuality');
+const valQuality    = document.getElementById('valQuality');
+const slWidth       = document.getElementById('slWidth');
+const numWidth      = document.getElementById('numWidth');
+const slHeight      = document.getElementById('slHeight');
+const numHeight     = document.getElementById('numHeight');
+const btnSwapSize   = document.getElementById('btnSwapSize');
+const btnRender     = document.getElementById('btnRender');
+const btnClear      = document.getElementById('btnClear');
+const btnDlJpeg     = document.getElementById('btnDownloadJpeg');
+const btnDlPng      = document.getElementById('btnDownloadPng');
+const mainCanvas    = document.getElementById('mainCanvas');
+const overlayCanvas = document.getElementById('overlayCanvas');
+const canvasWrap    = document.getElementById('canvasWrap');
+const emptyState    = document.getElementById('emptyState');
+const toast         = document.getElementById('toast');
+const fileNameInput = document.getElementById('fileName');
+const panHint       = document.getElementById('panHint');
+const panSlotBadge  = document.getElementById('panSlotBadge');
+const btnMoveUp     = document.getElementById('btnMoveUp');
+const btnMoveDown   = document.getElementById('btnMoveDown');
+const btnMoveLeft   = document.getElementById('btnMoveLeft');
+const btnMoveRight  = document.getElementById('btnMoveRight');
+const btnZoomIn     = document.getElementById('btnZoomIn');
+const btnZoomOut    = document.getElementById('btnZoomOut');
+const btnRotateLeft = document.getElementById('btnRotateLeft');
+const btnRotateRight= document.getElementById('btnRotateRight');
+const btnFlipH      = document.getElementById('btnFlipH');
+const btnResetSlot  = document.getElementById('btnResetSlot');
+const btnResetAll   = document.getElementById('btnResetAll');
+const overlayCtx    = overlayCanvas.getContext('2d');
+
+/* ═══════════════════════════════════════════════
+   BUILD UI: Layouts
+══════════════════════════════════════════════════ */
+LAYOUTS.forEach((l, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'layout-btn' + (i === 0 ? ' active' : '');
+  btn.innerHTML = l.icon + `<span>${l.name}</span>`;
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.layout = i;
+  });
+  layoutGrid.appendChild(btn);
+});
+
+/* Ratio Buttons & Guide */
+socialLabel.innerHTML = `สำหรับโพสต์ ${getPlatformLogo('ig')} ${getPlatformLogo('tiktok')} ${getPlatformLogo('fb')}`;
+
+function renderRatioGuide(customTip, platform) {
+  let tip = customTip;
+  if (!tip) {
+    const { cw, ch } = state;
+    if (cw === ch) {
+      tip = `สี่เหลี่ยม (${cw}×${ch}) — แนะนำ 2–4 ภาพ (4 ตาราง, 2+1)`;
+    } else if (ch > cw) {
+      tip = `แนวตั้ง (${cw}×${ch}) — แนะนำ 2–4 ภาพ (2 แนวตั้ง, 3 แถว)`;
+    } else {
+      tip = `แนวนอน (${cw}×${ch}) — แนะนำ 2–3 ภาพ (2 แนวนอน, 3 คอลัมน์)`;
+    }
+  }
+  const activeLogo = platform ? getPlatformLogo(platform) : '';
+
+  ratioGuide.innerHTML = `
+    <div class="ratio-guide-active">
+      <span class="rg-badge">แนะนำ</span>${activeLogo}${tip}
+    </div>
+    <div class="ratio-guide-list">
+      <div class="rg-item">
+        <span class="rg-platform">${getPlatformLogo('ig', 'Instagram')}</span>
+        <span class="rg-detail">แนวตั้ง (4:5 / 9:16): <strong>2–3 ภาพ</strong> · แนวนอน (1.91:1): <strong>2–3 ภาพ</strong> (1:1 ได้ 2–4 ภาพ)</span>
+      </div>
+      <div class="rg-item">
+        <span class="rg-platform">${getPlatformLogo('tiktok', 'TikTok')}</span>
+        <span class="rg-detail">แนวตั้ง (9:16 / 3:4): <strong>2–4 ภาพ</strong> · แนวนอน / 1:1: <strong>2–3 ภาพ</strong></span>
+      </div>
+      <div class="rg-item">
+        <span class="rg-platform">${getPlatformLogo('fb', 'Facebook')}</span>
+        <span class="rg-detail">แนวตั้ง (4:5 / 9:16): <strong>2–4 ภาพ</strong> · แนวนอน / ปกเพจ: <strong>2–3 ภาพ</strong></span>
+      </div>
+    </div>
+  `;
+}
+
+function selectRatioPreset(activeBtn, w, h, tip, platform) {
+  document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+  if (activeBtn) activeBtn.classList.add('active');
+  slWidth.value = w;
+  slHeight.value = h;
+  numWidth.value = w;
+  numHeight.value = h;
+  state.cw = w;
+  state.ch = h;
+  renderRatioGuide(tip, platform);
+  if (state.rendered) renderCollage(false);
+}
+
+RATIOS.forEach((r, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'ratio-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = r.label;
+  btn.addEventListener('click', () => selectRatioPreset(btn, r.w, r.h, r.tip));
+  ratioRow.appendChild(btn);
+});
+
+SOCIAL_RATIOS.forEach((r) => {
+  const btn = document.createElement('button');
+  btn.className = 'ratio-btn social-btn';
+  const pName = r.platform === 'ig' ? 'Instagram' : r.platform === 'tiktok' ? 'TikTok' : 'Facebook';
+  btn.title = `${pName} ${r.title} (${r.w}×${r.h})`;
+  btn.setAttribute('aria-label', `${pName} ${r.title}`);
+  btn.innerHTML = `<span class="sr-title">${getPlatformLogo(r.platform, pName)}<span>${r.title}</span></span><span class="sr-dim">${r.w}×${r.h} · ${r.rec}</span>`;
+  btn.addEventListener('click', () => selectRatioPreset(btn, r.w, r.h, r.tip, r.platform));
+  socialRatioRow.appendChild(btn);
+});
+
+renderRatioGuide(RATIOS[0].tip);
+
+/* ═══════════════════════════════════════════════
+   SLIDER BINDINGS
+══════════════════════════════════════════════════ */
+slGap.addEventListener('input', () => { state.gap = +slGap.value; valGap.textContent = slGap.value + ' px'; });
+slPad.addEventListener('input', () => { state.pad = +slPad.value; valPad.textContent = slPad.value + ' px'; });
+slRadius.addEventListener('input', () => { state.radius = +slRadius.value; valRadius.textContent = slRadius.value + ' px'; });
+bgColor.addEventListener('input', () => { state.bgColor = bgColor.value; });
+fitMode.addEventListener('change', () => { state.fit = fitMode.value; });
+slQuality.addEventListener('input', () => { state.quality = +slQuality.value / 100; valQuality.textContent = slQuality.value + '%'; });
+function applyDimension(axis, rawVal, commit) {
+  const key = axis === 'w' ? 'cw' : 'ch';
+  const slider = axis === 'w' ? slWidth : slHeight;
+  const numInput = axis === 'w' ? numWidth : numHeight;
+  let val = parseInt(rawVal, 10);
+
+  if (!Number.isFinite(val)) {
+    if (commit) numInput.value = state[key];
+    return;
+  }
+  if (commit) {
+    val = Math.max(100, Math.min(6000, val));
+    numInput.value = val;
+  } else if (val < 100 || val > 6000) {
+    return;
+  }
+
+  state[key] = val;
+  slider.value = val;
+  document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+  renderRatioGuide();
+  if (commit && state.rendered) renderCollage(false);
+}
+
+slWidth.addEventListener('input', () => {
+  numWidth.value = slWidth.value;
+  applyDimension('w', slWidth.value, false);
+});
+slWidth.addEventListener('change', () => applyDimension('w', slWidth.value, true));
+
+slHeight.addEventListener('input', () => {
+  numHeight.value = slHeight.value;
+  applyDimension('h', slHeight.value, false);
+});
+slHeight.addEventListener('change', () => applyDimension('h', slHeight.value, true));
+
+numWidth.addEventListener('input', () => applyDimension('w', numWidth.value, false));
+numWidth.addEventListener('change', () => applyDimension('w', numWidth.value, true));
+numWidth.addEventListener('blur', () => applyDimension('w', numWidth.value, true));
+numWidth.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    applyDimension('w', numWidth.value, true);
+    numWidth.blur();
+  }
+});
+
+numHeight.addEventListener('input', () => applyDimension('h', numHeight.value, false));
+numHeight.addEventListener('change', () => applyDimension('h', numHeight.value, true));
+numHeight.addEventListener('blur', () => applyDimension('h', numHeight.value, true));
+numHeight.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    applyDimension('h', numHeight.value, true);
+    numHeight.blur();
+  }
+});
+
+btnSwapSize.addEventListener('click', () => {
+  const prevW = state.cw;
+  const prevH = state.ch;
+  state.cw = prevH;
+  state.ch = prevW;
+  slWidth.value = state.cw;
+  slHeight.value = state.ch;
+  numWidth.value = state.cw;
+  numHeight.value = state.ch;
+  document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+  renderRatioGuide();
+  if (state.rendered) renderCollage(false);
+});
+
+/* ═══════════════════════════════════════════════
+   IMAGE LOADING (Compatible with iOS / Android / Desktop)
+══════════════════════════════════════════════════ */
+function isImageFile(file) {
+  if (!file) return false;
+  if (file.type && file.type.startsWith('image/')) return true;
+  // Fallback check by file extension for mobile devices that leave file.type blank
+  const name = (file.name || '').toLowerCase();
+  return /\.(jpg|jpeg|png|webp|gif|bmp|heic|heif|avif|tiff|svg)$/i.test(name);
+}
+
+function loadImageFile(file) {
+  return new Promise((resolve) => {
+    // Priority: URL.createObjectURL is fastest and most reliable on mobile browsers
+    if (window.URL && typeof window.URL.createObjectURL === 'function') {
+      try {
+        const blobUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          // Keep object URL active; it is memory-efficient and doesn't crash on high-res mobile photos
+          resolve({ dataUrl: blobUrl, img });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(blobUrl);
+          fallbackFileReader(file, resolve);
+        };
+        img.src = blobUrl;
+        return;
+      } catch (err) {
+        // Fall back to FileReader
+      }
+    }
+    fallbackFileReader(file, resolve);
+  });
+}
+
+function fallbackFileReader(file, resolve) {
+  try {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => resolve({ dataUrl: e.target.result, img });
+      img.onerror = () => resolve(null);
+      img.src = e.target.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  } catch (err) {
+    resolve(null);
+  }
+}
+
+async function addFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  const rawFiles = Array.from(fileList);
+  // Accept all files if filter would be too strict, or filter by isImageFile
+  const validFiles = rawFiles.filter(isImageFile);
+  const targetFiles = validFiles.length ? validFiles : rawFiles;
+
+  const tasks = targetFiles.map(f => loadImageFile(f));
+  const results = await Promise.all(tasks);
+  const validLoaded = results.filter(item => item !== null && item.img && (item.img.naturalWidth || item.img.width) > 0);
+
+  if (validLoaded.length > 0) {
+    state.images.push(...validLoaded);
+    renderThumbs();
+    updateButtons();
+    showToast(`✅ เพิ่มภาพแล้ว ${validLoaded.length} รูป`);
+  } else {
+    showToast('⚠️ ไม่สามารถเปิดรูปภาพที่เลือกได้');
+  }
+}
+
+function renderThumbs() {
+  thumbGrid.innerHTML = '';
+  state.images.forEach((item, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'thumb-wrap';
+    const img = document.createElement('img');
+    img.src = item.dataUrl;
+    img.draggable = false;
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.innerHTML = '✕';
+    del.title = 'ลบภาพ';
+    del.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.images.splice(i, 1);
+      renderThumbs();
+      updateButtons();
+    });
+    wrap.appendChild(img);
+    wrap.appendChild(del);
+    thumbGrid.appendChild(wrap);
+  });
+}
+
+function updateButtons() {
+  const has = state.images.length > 0;
+  btnRender.disabled = !has;
+  btnDlJpeg.disabled = !has;
+  btnDlPng.disabled = !has;
+}
+
+/* ═══════════════════════════════════════════════
+   UPLOAD INTERACTIONS (Native Labels handle clicks)
+══════════════════════════════════════════════════ */
+fileInput.addEventListener('change', () => { 
+  if (fileInput.files && fileInput.files.length) {
+    addFiles(fileInput.files);
+    fileInput.value = ''; 
+  }
+});
+
+if (cameraInput) {
+  cameraInput.addEventListener('change', () => {
+    if (cameraInput.files && cameraInput.files.length) {
+      addFiles(cameraInput.files);
+      cameraInput.value = '';
+    }
+  });
+}
+
+uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('drag'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag');
+  if (e.dataTransfer && e.dataTransfer.files) {
+    addFiles(e.dataTransfer.files);
+  }
+});
+
+/* Paste */
+document.addEventListener('paste', (e) => {
+  if (!e.clipboardData) return;
+  const files = Array.from(e.clipboardData.files).filter(isImageFile);
+  if (files.length) addFiles(files);
+});
+
+/* ═══════════════════════════════════════════════
+   RENDER COLLAGE
+══════════════════════════════════════════════════ */
+function defaultTransform() {
+  return { x: 0, y: 0, scale: 1, rotation: 0, flipH: false };
+}
+
+function renderCollage(resetTransforms) {
+  if (!state.images.length) return;
+
+  const { cw, ch, gap, pad, radius, bgColor, fit } = state;
+  const layout = LAYOUTS[state.layout];
+  const slots = layout.slots(state.images.length);
+  if (!slots.length) return;
+
+  // Init transforms array when count changes or reset requested
+  if (resetTransforms || state.transforms.length !== slots.length) {
+    state.transforms = slots.map(() => defaultTransform());
+    state.selectedSlot = 0;
+  }
+
+  const ctx = mainCanvas.getContext('2d');
+  mainCanvas.width = cw;
+  mainCanvas.height = ch;
+
+  // Fill background
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, cw, ch);
+
+  const inner = { x: pad, y: pad, w: cw - pad * 2, h: ch - pad * 2 };
+  state.currentSlots = [];
+
+  slots.forEach((slot, i) => {
+    const img = state.images[i % state.images.length].img;
+    const tr = state.transforms[i] || defaultTransform();
+
+    // pixel coords with gap
+    const halfGap = gap / 2;
+    const sx = inner.x + slot.x * inner.w + (slot.x === 0 ? 0 : halfGap);
+    const sy = inner.y + slot.y * inner.h + (slot.y === 0 ? 0 : halfGap);
+    const ex = inner.x + (slot.x + slot.w) * inner.w - (slot.x + slot.w === 1 ? 0 : halfGap);
+    const ey = inner.y + (slot.y + slot.h) * inner.h - (slot.y + slot.h === 1 ? 0 : halfGap);
+    const sw = ex - sx;
+    const sh = ey - sy;
+
+    // Store for hit-testing
+    state.currentSlots.push({ sx, sy, sw, sh });
+
+    if (sw <= 0 || sh <= 0) return;
+
+    ctx.save();
+
+    // Clip with rounded rect
+    if (radius > 0) {
+      roundedRect(ctx, sx, sy, sw, sh, Math.min(radius, sw / 2, sh / 2));
+      ctx.clip();
+    } else {
+      ctx.beginPath();
+      ctx.rect(sx, sy, sw, sh);
+      ctx.clip();
+    }
+
+    // Base fitted size
+    const base = computeImageDraw(img, sx, sy, sw, sh, fit);
+
+    // Apply transform centered on the slot center + pan offset
+    const slotCenterX = sx + sw / 2 + tr.x;
+    const slotCenterY = sy + sh / 2 + tr.y;
+
+    ctx.translate(slotCenterX, slotCenterY);
+    if (tr.rotation) {
+      ctx.rotate((tr.rotation * Math.PI) / 180);
+    }
+    if (tr.scale !== 1 || tr.flipH) {
+      ctx.scale((tr.flipH ? -1 : 1) * tr.scale, tr.scale);
+    }
+
+    // Draw centered
+    ctx.drawImage(img, -base.dw / 2, -base.dh / 2, base.dw, base.dh);
+
+    ctx.restore();
+  });
+
+  // Show canvas
+  canvasWrap.style.display = 'inline-block';
+  emptyState.style.display = 'none';
+  state.rendered = true;
+
+  // Sync canvas display size & overlay dimensions
+  overlayCanvas.width  = cw;
+  overlayCanvas.height = ch;
+  syncCanvasDisplaySize();
+
+  // Show pan hint
+  panHint.classList.add('visible');
+  updatePanBadge(state.selectedSlot);
+
+  // Draw overlay highlight
+  drawOverlay();
+}
+
+function syncCanvasDisplaySize() {
+  if (!state.rendered) return;
+  const { cw, ch } = state;
+  const availW = Math.min((canvasArea.clientWidth || window.innerWidth) - 48, 1400);
+  const topH = topPanel.classList.contains('collapsed') ? 0 : topPanel.offsetHeight;
+  const availH = Math.max(420, window.innerHeight - topH - 130);
+  displayScale = Math.min(availW / cw, availH / ch, 1);
+
+  mainCanvas.style.width  = (cw * displayScale) + 'px';
+  mainCanvas.style.height = (ch * displayScale) + 'px';
+  overlayCanvas.style.width  = (cw * displayScale) + 'px';
+  overlayCanvas.style.height = (ch * displayScale) + 'px';
+}
+
+btnTogglePanel.addEventListener('click', () => {
+  const collapsed = topPanel.classList.toggle('collapsed');
+  btnTogglePanel.textContent = collapsed ? '▼ แสดงแถบตั้งค่า' : '▲ ซ่อนแถบตั้งค่า';
+  btnTogglePanel.setAttribute('aria-expanded', String(!collapsed));
+  syncCanvasDisplaySize();
+});
+
+window.addEventListener('resize', syncCanvasDisplaySize);
+
+/* ─── Overlay: highlight selected or hovered slot ─── */
+function drawOverlay() {
+  overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+  if (!state.rendered || !state.currentSlots.length) return;
+
+  const targetIdx = drag.active ? drag.slotIdx : (hoverSlotIdx >= 0 ? hoverSlotIdx : state.selectedSlot);
+  if (targetIdx < 0 || targetIdx >= state.currentSlots.length) return;
+
+  const { sx, sy, sw, sh } = state.currentSlots[targetIdx];
+  const r = state.radius > 0 ? Math.min(state.radius, sw / 2, sh / 2) : 0;
+  const isSelected = (targetIdx === state.selectedSlot);
+  const isActive = (drag.active && drag.slotIdx === targetIdx);
+
+  // Tint
+  overlayCtx.save();
+  if (r > 0) {
+    roundedRect(overlayCtx, sx, sy, sw, sh, r);
+    overlayCtx.clip();
+  }
+  overlayCtx.fillStyle = isActive ? 'rgba(26,26,26,0.14)' : (isSelected ? 'rgba(26,26,26,0.06)' : 'rgba(26,26,26,0.04)');
+  overlayCtx.fillRect(sx, sy, sw, sh);
+  overlayCtx.restore();
+
+  // Border highlight
+  overlayCtx.save();
+  if (r > 0) roundedRect(overlayCtx, sx, sy, sw, sh, r);
+  else { overlayCtx.beginPath(); overlayCtx.rect(sx, sy, sw, sh); }
+  overlayCtx.strokeStyle = isSelected ? 'rgba(26,26,26,0.85)' : 'rgba(26,26,26,0.4)';
+  overlayCtx.lineWidth = isSelected ? 3 : 2;
+  overlayCtx.setLineDash(isSelected ? [] : [6, 4]);
+  overlayCtx.stroke();
+  overlayCtx.restore();
+
+  // Move indicator in center
+  const cx = sx + sw / 2, cy = sy + sh / 2;
+  drawMoveIcon(overlayCtx, cx, cy, isActive);
+}
+
+function drawMoveIcon(ctx, cx, cy, active) {
+  const size = 18;
+  ctx.save();
+  ctx.globalAlpha = active ? 0.95 : 0.65;
+  ctx.shadowColor = 'rgba(0,0,0,0.2)';
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = active ? '#1a1a1a' : '#ffffff';
+  ctx.beginPath();
+  ctx.arc(cx, cy, size, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.strokeStyle = active ? '#ffffff' : '#1a1a1a';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const a = 7;
+  // Up
+  arrow(ctx, cx, cy - 2, cx, cy - a - 3);
+  // Down
+  arrow(ctx, cx, cy + 2, cx, cy + a + 3);
+  // Left
+  arrow(ctx, cx - 2, cy, cx - a - 3, cy);
+  // Right
+  arrow(ctx, cx + 2, cy, cx + a + 3, cy);
+  ctx.restore();
+}
+
+function arrow(ctx, x1, y1, x2, y2) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const hs = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.moveTo(x2 - hs * Math.cos(angle - 0.5), y2 - hs * Math.sin(angle - 0.5));
+  ctx.lineTo(x2, y2);
+  ctx.lineTo(x2 - hs * Math.cos(angle + 0.5), y2 - hs * Math.sin(angle + 0.5));
+  ctx.stroke();
+}
+
+function updatePanBadge(idx) {
+  const count = state.currentSlots.length;
+  if (idx >= 0 && idx < count) {
+    const tr = state.transforms[idx] || defaultTransform();
+    const rot = tr.rotation ? ` | ${tr.rotation}°` : '';
+    const sc = tr.scale !== 1 ? ` | ${(tr.scale * 100).toFixed(0)}%` : '';
+    panSlotBadge.textContent = `ช่อง ${idx + 1} / ${count}${sc}${rot}`;
+  } else {
+    panSlotBadge.textContent = `${count} ช่อง`;
+  }
+}
+
+/* ─── Hit test: which slot contains canvas point? ─── */
+function getSlotAt(canvasX, canvasY) {
+  for (let i = 0; i < state.currentSlots.length; i++) {
+    const { sx, sy, sw, sh } = state.currentSlots[i];
+    if (canvasX >= sx && canvasX <= sx + sw && canvasY >= sy && canvasY <= sy + sh) return i;
+  }
+  return -1;
+}
+
+/* ─── Convert DOM event coords → canvas px coords ─── */
+function eventToCanvas(e) {
+  const rect = overlayCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) / displayScale,
+    y: (clientY - rect.top)  / displayScale,
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   PAN MOUSE / TOUCH HANDLERS
+══════════════════════════════════════════════════ */
+function onPointerMove(e) {
+  if (!state.rendered) return;
+  const { x, y } = eventToCanvas(e);
+
+  if (drag.active) {
+    e.preventDefault();
+    const curX = e.touches ? e.touches[0].clientX : e.clientX;
+    const curY = e.touches ? e.touches[0].clientY : e.clientY;
+    const dx = curX - drag.startX;
+    const dy = curY - drag.startY;
+
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+      drag.hasMoved = true;
+    }
+
+    const dxCanvas = dx / displayScale;
+    const dyCanvas = dy / displayScale;
+
+    const tr = state.transforms[drag.slotIdx] || defaultTransform();
+    tr.x = drag.startOX + dxCanvas;
+    tr.y = drag.startOY + dyCanvas;
+    state.transforms[drag.slotIdx] = tr;
+
+    renderCollage(false);
+    updatePanBadge(drag.slotIdx);
+    drawOverlay();
+  } else {
+    const idx = getSlotAt(x, y);
+    if (idx !== hoverSlotIdx) {
+      hoverSlotIdx = idx;
+      overlayCanvas.style.cursor = idx >= 0 ? 'grab' : 'default';
+      drawOverlay();
+    }
+  }
+}
+
+function onPointerDown(e) {
+  if (!state.rendered) return;
+  const { x, y } = eventToCanvas(e);
+  const idx = getSlotAt(x, y);
+  if (idx < 0) return;
+
+  e.preventDefault();
+  drag.active   = true;
+  drag.hasMoved = false;
+  drag.slotIdx  = idx;
+  drag.startX   = e.touches ? e.touches[0].clientX : e.clientX;
+  drag.startY   = e.touches ? e.touches[0].clientY : e.clientY;
+
+  const tr = state.transforms[idx] || defaultTransform();
+  drag.startOX  = tr.x;
+  drag.startOY  = tr.y;
+
+  state.selectedSlot = idx;
+  overlayCanvas.classList.add('pan-active');
+  updatePanBadge(idx);
+  drawOverlay();
+}
+
+function onPointerUp() {
+  if (!drag.active) return;
+  drag.active = false;
+  overlayCanvas.classList.remove('pan-active');
+  overlayCanvas.style.cursor = hoverSlotIdx >= 0 ? 'grab' : 'default';
+  drawOverlay();
+}
+
+/* Attach pointer events to overlay canvas */
+overlayCanvas.addEventListener('mousemove',  onPointerMove);
+overlayCanvas.addEventListener('mousedown',  onPointerDown, { passive: false });
+overlayCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+overlayCanvas.addEventListener('touchmove',  onPointerMove, { passive: false });
+window.addEventListener('mouseup',  onPointerUp);
+window.addEventListener('touchend', onPointerUp);
+
+/* Mouse wheel zooming on hovered slot */
+overlayCanvas.addEventListener('wheel', (e) => {
+  if (!state.rendered) return;
+  const { x, y } = eventToCanvas(e);
+  const idx = getSlotAt(x, y);
+  if (idx < 0) return;
+
+  e.preventDefault();
+  state.selectedSlot = idx;
+  const tr = state.transforms[idx] || defaultTransform();
+  const delta = e.deltaY < 0 ? 0.08 : -0.08;
+  tr.scale = Math.max(0.4, Math.min(4.0, tr.scale + delta));
+  state.transforms[idx] = tr;
+
+  renderCollage(false);
+  updatePanBadge(idx);
+  drawOverlay();
+}, { passive: false });
+
+/* Double-click to reset single slot transform */
+overlayCanvas.addEventListener('dblclick', (e) => {
+  if (!state.rendered) return;
+  const { x, y } = eventToCanvas(e);
+  const idx = getSlotAt(x, y);
+  if (idx < 0) return;
+  state.transforms[idx] = defaultTransform();
+  state.selectedSlot = idx;
+  renderCollage(false);
+  updatePanBadge(idx);
+  drawOverlay();
+  showToast(`↩ รีเซ็ตช่อง ${idx + 1} แล้ว`);
+});
+
+/* ─── Move offset helper ─── */
+function moveSlotOffset(dx, dy) {
+  if (!state.rendered || !state.currentSlots.length) return;
+  const idx = state.selectedSlot;
+  if (idx < 0 || idx >= state.currentSlots.length) return;
+  const tr = state.transforms[idx] || defaultTransform();
+  tr.x += dx;
+  tr.y += dy;
+  state.transforms[idx] = tr;
+  renderCollage(false);
+  updatePanBadge(idx);
+  drawOverlay();
+}
+
+btnMoveUp.addEventListener('click', () => moveSlotOffset(0, -25));
+btnMoveDown.addEventListener('click', () => moveSlotOffset(0, 25));
+btnMoveLeft.addEventListener('click', () => moveSlotOffset(-25, 0));
+btnMoveRight.addEventListener('click', () => moveSlotOffset(25, 0));
+
+/* ─── Slot toolbar buttons ─── */
+btnZoomIn.addEventListener('click', () => {
+  if (!state.rendered) return;
+  const idx = state.selectedSlot;
+  const tr = state.transforms[idx] || defaultTransform();
+  tr.scale = Math.min(4.0, +(tr.scale + 0.15).toFixed(2));
+  state.transforms[idx] = tr;
+  renderCollage(false);
+  updatePanBadge(idx);
+});
+
+btnZoomOut.addEventListener('click', () => {
+  if (!state.rendered) return;
+  const idx = state.selectedSlot;
+  const tr = state.transforms[idx] || defaultTransform();
+  tr.scale = Math.max(0.4, +(tr.scale - 0.15).toFixed(2));
+  state.transforms[idx] = tr;
+  renderCollage(false);
+  updatePanBadge(idx);
+});
+
+btnRotateRight.addEventListener('click', () => {
+  if (!state.rendered) return;
+  const idx = state.selectedSlot;
+  const tr = state.transforms[idx] || defaultTransform();
+  tr.rotation = (tr.rotation + 90) % 360;
+  state.transforms[idx] = tr;
+  renderCollage(false);
+  updatePanBadge(idx);
+});
+
+btnRotateLeft.addEventListener('click', () => {
+  if (!state.rendered) return;
+  const idx = state.selectedSlot;
+  const tr = state.transforms[idx] || defaultTransform();
+  tr.rotation = (tr.rotation - 90 + 360) % 360;
+  state.transforms[idx] = tr;
+  renderCollage(false);
+  updatePanBadge(idx);
+});
+
+btnFlipH.addEventListener('click', () => {
+  if (!state.rendered) return;
+  const idx = state.selectedSlot;
+  const tr = state.transforms[idx] || defaultTransform();
+  tr.flipH = !tr.flipH;
+  state.transforms[idx] = tr;
+  renderCollage(false);
+  updatePanBadge(idx);
+});
+
+btnResetSlot.addEventListener('click', () => {
+  if (!state.rendered) return;
+  const idx = state.selectedSlot;
+  state.transforms[idx] = defaultTransform();
+  renderCollage(false);
+  updatePanBadge(idx);
+  showToast(`↩ รีเซ็ตช่อง ${idx + 1} แล้ว`);
+});
+
+/* Reset all transforms */
+btnResetAll.addEventListener('click', () => {
+  state.transforms = state.currentSlots.map(() => defaultTransform());
+  renderCollage(false);
+  updatePanBadge(state.selectedSlot);
+  showToast('↩ รีเซ็ตทุกช่องแล้ว');
+});
+
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function computeImageDraw(img, sx, sy, sw, sh, fit) {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  if (fit === 'fill') return { dx: sx, dy: sy, dw: sw, dh: sh };
+  const iRatio = iw / ih;
+  const sRatio = sw / sh;
+  let dw, dh, dx, dy;
+  if (fit === 'cover') {
+    if (iRatio > sRatio) { dh = sh; dw = dh * iRatio; }
+    else                  { dw = sw; dh = dw / iRatio; }
+  } else { // contain
+    if (iRatio > sRatio) { dw = sw; dh = dw / iRatio; }
+    else                  { dh = sh; dw = dh * iRatio; }
+  }
+  dx = sx + (sw - dw) / 2;
+  dy = sy + (sh - dh) / 2;
+  return { dx, dy, dw, dh };
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════════════ */
+btnRender.addEventListener('click', () => renderCollage(true));
+
+btnClear.addEventListener('click', () => {
+  state.images = [];
+  state.transforms = [];
+  state.currentSlots = [];
+  state.selectedSlot = 0;
+  state.rendered = false;
+  hoverSlotIdx = -1;
+  renderThumbs();
+  updateButtons();
+  canvasWrap.style.display = 'none';
+  emptyState.style.display = 'flex';
+  panHint.classList.remove('visible');
+});
+
+btnDlJpeg.addEventListener('click', () => {
+  renderCollage(false);
+  setTimeout(() => {
+    const a = document.createElement('a');
+    a.download = (fileNameInput.value.trim() || 'my-collage') + '.jpg';
+    a.href = mainCanvas.toDataURL('image/jpeg', state.quality);
+    a.click();
+    showToast('💾 บันทึก JPEG สำเร็จ!');
+  }, 50);
+});
+
+btnDlPng.addEventListener('click', () => {
+  renderCollage(false);
+  setTimeout(() => {
+    const a = document.createElement('a');
+    a.download = (fileNameInput.value.trim() || 'my-collage') + '.png';
+    a.href = mainCanvas.toDataURL('image/png');
+    a.click();
+    showToast('💾 บันทึก PNG สำเร็จ!');
+  }, 50);
+});
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+/* ═══════════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+   - Ctrl/Cmd + Enter = Render
+   - Arrow keys (↑, ↓, ←, →) = Move active slot image
+══════════════════════════════════════════════════ */
+document.addEventListener('keydown', (e) => {
+  if (['input', 'textarea', 'select'].includes(document.activeElement.tagName.toLowerCase())) {
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && state.images.length) {
+    e.preventDefault();
+    renderCollage(true);
+    return;
+  }
+  if (state.rendered) {
+    const step = e.shiftKey ? 50 : 15;
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveSlotOffset(0, -step);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      moveSlotOffset(0, step);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      moveSlotOffset(-step, 0);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      moveSlotOffset(step, 0);
+    }
+  }
+});
+</script>
+</body>
+</html>
